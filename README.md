@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Crash report categoriser
 
 A local dashboard for grouping mobile crash reports, tracking issues across weekly files and ranking them by the number of people affected this week.
@@ -70,3 +71,6 @@ python3 -m triage --db review.sqlite3 serve
 ## AI assistance
 
 OpenAI Codex generated the implementation, tests and documentation, inspected the sample, iterated on the grouping rules, and ran the checks. The demo records real browser interactions automated with Playwright. It is silent, with short captions below the screen capture. The second import starts at 00:26, the returning issue appears in week 3 and its details open at 01:00. The running categoriser uses deterministic local rules and never calls an AI service.
+=======
+# initio-assignment
+>>>>>>> 0dd0a52ed3e51f735f23052e655b87e4b0fcfdcc
