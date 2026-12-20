@@ -1,11 +1,11 @@
-from contextlib import closing
 import io
-from pathlib import Path
 import tempfile
 import unittest
+from contextlib import closing
+from pathlib import Path
 
-from tests.test_parser import report
 from tests.test_grouping import stack
+from tests.test_parser import report
 from triage import store
 
 
@@ -26,15 +26,17 @@ class StoreTests(unittest.TestCase):
         self.add(report("a2") + report("b1", trace=other))
         self.add(report("b2", trace=other))
         self.add(report("a3"))
-        for week, expected in enumerate([["new"], ["ongoing", "new"], ["quiet", "ongoing"],
-                                         ["back", "quiet"]], 1):
+        for week, expected in enumerate(
+            [["new"], ["ongoing", "new"], ["quiet", "ongoing"], ["back", "quiet"]], 1
+        ):
             by_id = sorted(self.view(week), key=lambda r: r["id"])
             self.assertEqual([x["status"] for x in by_id], expected)
         self.assertEqual(self.view(1)[0]["reports"], 1)
         self.assertEqual(self.view()[0]["reports"], 3)
         b = store.details(self.db, 2, 4)
-        self.assertEqual([r["status"] for r in b["history"]],
-                         ["absent", "new", "ongoing", "quiet"])
+        self.assertEqual(
+            [r["status"] for r in b["history"]], ["absent", "new", "ongoing", "quiet"]
+        )
 
     def test_valid_first_wins_even_after_a_malformed_copy(self):
         result = self.add(report(time="bad") + report() + report(user="other"))
@@ -48,31 +50,40 @@ class StoreTests(unittest.TestCase):
 
     def test_timestamps_are_chronological_and_users_distinct_across_files(self):
         self.add(report("one", time="2026-11-03T01:00:00+02:00"))
-        self.add(report("two", release="1.2", user=None) + report("three", release="1.2") +
-                 report("four", user="b", crashed="no", time="2026-11-02T01:00:00.004Z"))
-        item, = self.view()
+        self.add(
+            report("two", release="1.2", user=None)
+            + report("three", release="1.2")
+            + report("four", user="b", crashed="no", time="2026-11-02T01:00:00.004Z")
+        )
+        (item,) = self.view()
         self.assertEqual((item["reports"], item["users"], item["users_now"]), (4, 2, 2))
         self.assertEqual(item["crash_users"], 1)
         self.assertEqual(item["first_seen"], "2026-11-02T01:00:00.004000Z")
         self.assertEqual(item["last_seen"], "2026-11-02T23:00:00.000000Z")
         self.assertEqual(item["releases"], ["1.0", "1.2"])
         pages = [store.details(self.db, 1, 2, i, 2)["reports"] for i in [0, 2]]
-        self.assertEqual({r["id"] for page in pages for r in page}, {"one","two","three","four"})
+        self.assertEqual(
+            {r["id"] for page in pages for r in page}, {"one", "two", "three", "four"}
+        )
         self.assertIn("Oven.bake", store.trace(self.db, "two"))
 
     def test_fresh_distinct_people_outrank_repeat_volume_and_old_totals(self):
         other = stack("Full: no space", "app.Cache.put")
         self.add("".join(report(f"old{i}", user=str(i)) for i in range(10)))
-        self.add("".join(report(f"a{i}", user="same") for i in range(8)) +
-                 report("b", trace=other, crashed="no") +
-                 report("c", user="b", trace=other, crashed="no"))
+        self.add(
+            "".join(report(f"a{i}", user="same") for i in range(8))
+            + report("b", trace=other, crashed="no")
+            + report("c", user="b", trace=other, crashed="no")
+        )
         self.assertEqual([x["id"] for x in self.view()], [2, 1])
         self.add(report("anonymous", user=None, trace=other, crashed="no"))
         self.assertEqual([x["id"] for x in self.view()], [2, 1])
 
     def test_fatal_user_breaks_a_reach_tie(self):
-        self.add(report("caught", crashed="no") +
-                 report("fatal", trace=stack("Error", "app.Search.run")))
+        self.add(
+            report("caught", crashed="no")
+            + report("fatal", trace=stack("Error", "app.Search.run"))
+        )
         self.assertEqual(self.view()[0]["id"], 2)
 
     def test_interrupted_read_rolls_back_whole_file(self):
@@ -93,12 +104,13 @@ class StoreTests(unittest.TestCase):
                 with closing(store.connect(path)) as db:
                     text = stack("StateError: Item 40 already dispatched", site, "app.Cart.pay")
                     store.ingest(db, "weekly", io.StringIO(report(str(index), trace=text)))
-                    issue, = store.snapshot(db)["issues"]
+                    (issue,) = store.snapshot(db)["issues"]
                     self.assertEqual((issue["id"], issue["reports"]), (1, index))
             with closing(store.connect(path)) as db:
                 self.assertEqual(store.snapshot(db, 1)["issues"][0]["sites"], ["Invoice.send"])
-                self.assertEqual(store.snapshot(db)["issues"][0]["sites"],
-                                 ["Invoice.send", "Queue.flush"])
+                self.assertEqual(
+                    store.snapshot(db)["issues"][0]["sites"], ["Invoice.send", "Queue.flush"]
+                )
                 store.reset(db)
                 self.assertEqual(store.snapshot(db), {"issues": [], "files": [], "week": 0})
                 self.assertEqual(store.ingest(db, "first", io.StringIO(report("1")))["added"], 1)

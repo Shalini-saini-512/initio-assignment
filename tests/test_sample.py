@@ -1,13 +1,13 @@
 """Optional regression checks for the published sample, never loaded by the app."""
+
+import tempfile
+import unittest
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
-import tempfile
-import unittest
 
 from triage import store
 from triage.evaluate import evaluate
-
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 WEEKS = [DATA / f"reports-week{i}.txt" for i in range(1, 5)]
@@ -15,7 +15,9 @@ LABELS = DATA / "labelled-sample.txt"
 
 
 class SampleTests(unittest.TestCase):
-    @unittest.skipUnless(LABELS.is_file(), "run python tools/get_sample.py for the official sample")
+    @unittest.skipUnless(
+        LABELS.is_file(), "run python tools/get_sample.py for the official sample"
+    )
     def test_labels_and_baseline(self):
         with LABELS.open(encoding="utf-8") as stream:
             scores = evaluate(stream)
@@ -36,20 +38,24 @@ class SampleTests(unittest.TestCase):
         ]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "run.sqlite3"
-            for file, (added, dupes, invalid, counts) in zip(WEEKS, expected):
+            for file, (added, dupes, invalid, counts) in zip(WEEKS, expected, strict=True):
                 with closing(store.connect(path)) as db, file.open(encoding="utf-8") as stream:
                     result = store.ingest(db, file.name, stream)
-                    self.assertEqual((result["added"], result["duplicates"], result["invalid"]),
-                                     (added, dupes, invalid))
+                    self.assertEqual(
+                        (result["added"], result["duplicates"], result["invalid"]),
+                        (added, dupes, invalid),
+                    )
                     issues = store.snapshot(db)["issues"]
                     self.assertEqual(Counter(x["status"] for x in issues), counts)
             with closing(store.connect(path)) as db:
                 self.assertEqual(sum(x["reports"] for x in issues), 24410)
                 self.assertEqual((issues[0]["users_now"], issues[0]["users"]), (930, 2757))
-                item, = [x for x in issues if "ThemeManager.apply" in x["sites"]]
+                (item,) = [x for x in issues if "ThemeManager.apply" in x["sites"]]
                 history = store.details(db, item["id"], 4)["history"]
-                self.assertEqual([x["status"] for x in history], ["new", "quiet", "back", "ongoing"])
-                draft, = [x for x in issues if "DraftStore.autosave" in x["sites"]]
+                self.assertEqual(
+                    [x["status"] for x in history], ["new", "quiet", "back", "ongoing"]
+                )
+                (draft,) = [x for x in issues if "DraftStore.autosave" in x["sites"]]
                 self.assertIn("DraftRepository.persistDraft", draft["sites"])
                 store.reset(db)
                 with WEEKS[0].open(encoding="utf-8") as stream:

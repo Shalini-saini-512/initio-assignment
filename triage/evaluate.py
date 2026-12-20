@@ -1,4 +1,5 @@
 """Offline pairwise evaluation. Labels are removed before parsing."""
+
 from collections import Counter
 from math import comb
 
@@ -10,11 +11,13 @@ def metrics(labels, predicted):
     def pairs(items):
         return sum(comb(n, 2) for n in Counter(items).values())
 
-    good = pairs(zip(labels, predicted))
+    good = pairs(zip(labels, predicted, strict=True))
     actual, proposed = pairs(labels), pairs(predicted)
     return {
-        "groups": len(set(predicted)), "correct_pairs": good,
-        "merged_pairs": proposed - good, "split_pairs": actual - good,
+        "groups": len(set(predicted)),
+        "correct_pairs": good,
+        "merged_pairs": proposed - good,
+        "split_pairs": actual - good,
         "precision": good / proposed if proposed else 1,
         "recall": good / actual if actual else 1,
         "f1": 2 * good / (actual + proposed) if actual + proposed else 1,
@@ -49,7 +52,8 @@ def evaluate(lines):
     if not labels:
         raise ValueError("No valid labelled reports found")
     return {
-        "reports": len(labels), "labels": len(set(labels)),
+        "reports": len(labels),
+        "labels": len(set(labels)),
         "exception_and_site": metrics(labels, baseline),
         "matcher": metrics(labels, predicted),
     }

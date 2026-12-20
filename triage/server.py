@@ -1,19 +1,23 @@
 """Loopback dashboard. Report contents stay on the reviewer's computer."""
+
+import io
+import json
+import sqlite3
+import tempfile
 from contextlib import closing
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import io
-import json
 from pathlib import Path
-import sqlite3
-import tempfile
 from urllib.parse import parse_qs, urlsplit
 
 from . import store
 
 STATIC = Path(__file__).with_name("static")
-ASSETS = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
-          "/app.js": ("app.js", "text/javascript")}
+ASSETS = {
+    "/": ("index.html", "text/html"),
+    "/style.css": ("style.css", "text/css"),
+    "/app.js": ("app.js", "text/javascript"),
+}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -25,8 +29,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy",
-                         "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
+        )
         self.end_headers()
         self.wfile.write(data)
 
@@ -51,8 +57,9 @@ class Handler(BaseHTTPRequestHandler):
                         return self.respond(store.snapshot(db, week))
                     if path == "/api/issue":
                         page = max(0, int(params.get("page", 0)))
-                        return self.respond(store.details(db, int(params["id"]),
-                                                          int(params["week"]), page * 20))
+                        return self.respond(
+                            store.details(db, int(params["id"]), int(params["week"]), page * 20)
+                        )
                     if path == "/api/trace":
                         return self.respond({"trace": store.trace(db, params["id"])})
                 elif path == "/api/import":
@@ -66,7 +73,9 @@ class Handler(BaseHTTPRequestHandler):
         except (ConnectionError, TimeoutError):
             self.close_connection = True
         except (sqlite3.Error, OSError):
-            self.respond({"error": "Local storage error. Check disk space and database access."}, 500)
+            self.respond(
+                {"error": "Local storage error. Check disk space and database access."}, 500
+            )
 
     def upload(self, db, name):
         remaining = int(self.headers.get("Content-Length", "-1"))

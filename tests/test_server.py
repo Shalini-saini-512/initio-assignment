@@ -1,9 +1,9 @@
-from http.client import HTTPConnection
 import json
-from pathlib import Path
 import tempfile
 import threading
 import unittest
+from http.client import HTTPConnection
+from pathlib import Path
 from urllib.parse import urlencode
 
 from tests.test_parser import report
@@ -16,15 +16,19 @@ class WebTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.http = server(Path(folder.name) / "db.sqlite3", 0)
         self.addCleanup(self.http.server_close)
-        thread = threading.Thread(target=self.http.serve_forever, args=(.01,), daemon=True)
+        thread = threading.Thread(target=self.http.serve_forever, args=(0.01,), daemon=True)
         thread.start()
         self.addCleanup(self.http.shutdown)
 
     def request(self, url, data=None, status=200, header=True):
         client = HTTPConnection("127.0.0.1", self.http.server_port, timeout=5)
         try:
-            client.request("POST" if data is not None else "GET", url, data,
-                           {"X-Triage": "1"} if header else {})
+            client.request(
+                "POST" if data is not None else "GET",
+                url,
+                data,
+                {"X-Triage": "1"} if header else {},
+            )
             response = client.getresponse()
             self.assertEqual(response.status, status)
             return json.loads(response.read())

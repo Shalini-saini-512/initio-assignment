@@ -1,15 +1,33 @@
 """Extract evidence from a stack, then resolve it against known signatures."""
+
+import re
 from collections import defaultdict
 from dataclasses import dataclass
-import re
 
 from .parser import FRAME
 
 PLATFORM = (
-    "java.", "javax.", "sun.", "jdk.", "android.", "androidx.", "com.android.",
-    "dalvik.", "libcore.", "kotlin.", "kotlinx.", "okhttp3.", "okio.",
-    "retrofit2.", "com.squareup.", "com.google.android.", "io.reactivex.",
-    "org.jetbrains.", "org.json.", "org.apache.", "org.xml.",
+    "java.",
+    "javax.",
+    "sun.",
+    "jdk.",
+    "android.",
+    "androidx.",
+    "com.android.",
+    "dalvik.",
+    "libcore.",
+    "kotlin.",
+    "kotlinx.",
+    "okhttp3.",
+    "okio.",
+    "retrofit2.",
+    "com.squareup.",
+    "com.google.android.",
+    "io.reactivex.",
+    "org.jetbrains.",
+    "org.json.",
+    "org.apache.",
+    "org.xml.",
 )
 CAUSE = re.compile(r"^[ \t]*Caused by:\s*", re.MULTILINE)
 UUID = re.compile(r"(?i)\b[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\b")
@@ -17,7 +35,7 @@ NUMBER = re.compile(r"(?<![a-zA-Z])[-+]?\d+(?:[.,]\d+)?")
 HTTP = re.compile(r"\bHTTP\s+(\d{3})\b", re.I)
 HTTP_CODE = re.compile(r"\bHTTP\s+#", re.I)
 SHARED = re.compile(
-    r"(^|\.)(base\w*|util\w*|\w*(?:helper|utils?|parser|adapter|mapper|client|factory|converter))\.",
+    r"(^|\.)(base\w*|util\w*|common|shared|\w*(?:helper|utils?|parser|adapter|mapper|client|factory|converter))\.",
     re.I,
 )
 
@@ -33,7 +51,7 @@ def template(message: str) -> str:
     if "method '" not in s and ".permission." not in s:
         s = re.sub(r'(["\'])[^"\']{0,100}\1', '"#"', s)
     s = NUMBER.sub("#", s)
-    # Numeric inputs and object positions may be followed by punctuation.
+    # Single unquoted values also occur at the end of a descriptive prefix.
     if s.count(" ") >= 2:
         s = re.sub(r"(?<=: )[\w-]+$", "#", s)
     if http:
@@ -72,8 +90,10 @@ class Signature:
         # A null dereference can become an explicit null precondition.
         if self.name == "NullPointerException" and not self.message:
             return "null-check"
-        if self.name in ("IllegalArgumentException", "IllegalStateException") and \
-                self.message.lower().rstrip(".") in ("required value was null", "value was null"):
+        if self.name in (
+            "IllegalArgumentException",
+            "IllegalStateException",
+        ) and self.message.lower().rstrip(".") in ("required value was null", "value was null"):
             return "null-check"
         return self.kind
 
@@ -104,9 +124,10 @@ def signature(trace: str) -> Signature:
     parts = CAUSE.split(primary)
     root = parts[-1].strip().partition("\n")[0]
     kind, _, message = root.partition(":")
-    if root.startswith("at ") or not root:
+    if FRAME.match(root) or not root:
         kind, message = "Stack trace", ""
-    kind = kind.split()[-1] if kind.strip() else "Error"
+    else:
+        kind = kind.split()[-1] if kind.strip() else "Error"
     fallback = ()
     for part in reversed(parts):
         symbols = tuple(dict.fromkeys(normal_frame(m[1]) for m in FRAME.finditer(part)))
@@ -128,7 +149,7 @@ def related_text(a: str, b: str) -> bool:
     # and agreement on the beginning of the error before relaxing equality.
     x, y = a.split(), b.split()
     common = len(set(x) & set(y))
-    return x[:2] == y[:2] and common >= 5 and common >= .70 * max(len(set(x)), len(set(y)))
+    return x[:2] == y[:2] and common >= 5 and common >= 0.70 * max(len(set(x)), len(set(y)))
 
 
 def confidence(a: Signature, b: Signature) -> int:
@@ -156,13 +177,16 @@ def confidence(a: Signature, b: Signature) -> int:
     if len(a.frames) > 1 and len(b.frames) > 1 and a.frames[1] == b.frames[1]:
         if a.message and (len(a.message.split()) >= 3 or len(shared) > 1):
             return 3
-    if short(a.site) == short(b.site) and (a.message or shared):
+    if short(a.site) == short(b.site) and (
+        a.message or shared or len(a.frames) == len(b.frames) == 1
+    ):
         return 2
     return 0
 
 
 class Matcher:
     """Index every observed variant. Never re-key or merge existing issues."""
+
     def __init__(self):
         self.exact: dict[Signature, int] = {}
         self.by_frame = defaultdict(set)

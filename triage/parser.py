@@ -1,8 +1,9 @@
 """Streaming reader. A malformed block never owns the next report's lines."""
+
+import re
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from datetime import datetime, timezone
-import re
+from datetime import UTC, datetime
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,7 +20,7 @@ class Report:
 HEADER = re.compile(r"===\s+report\s+([^\s=]+)\s+===")
 FIELD = re.compile(r"([\w-]+):\s*(.*)")
 # A frame may omit a line number (Unknown Source, Native Method, R8).
-FRAME = re.compile(r"^\s*at\s+([^\s(]+)\s*\([^()\r\n]*\)", re.MULTILINE)
+FRAME = re.compile(r"^[ \t]*at[ \t]+([^\s(]+)[ \t]*\([^()\r\n]*\)", re.MULTILINE)
 REQUIRED = {"time", "release", "device", "crashed"}
 
 
@@ -77,8 +78,15 @@ def parse(block: list[str]) -> Report | None:
         if stamp.tzinfo is None:
             return None
         # Fixed precision makes min/max on the stored strings chronological.
-        utc = stamp.astimezone(timezone.utc).isoformat(timespec="microseconds")
+        utc = stamp.astimezone(UTC).isoformat(timespec="microseconds")
     except (ValueError, OverflowError):
         return None
-    return Report(header[1], utc.replace("+00:00", "Z"), values["release"],
-                  values.get("user") or None, values["device"], flag == "yes", trace)
+    return Report(
+        header[1],
+        utc.replace("+00:00", "Z"),
+        values["release"],
+        values.get("user") or None,
+        values["device"],
+        flag == "yes",
+        trace,
+    )

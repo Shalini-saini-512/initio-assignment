@@ -1,9 +1,10 @@
 """Transactional imports and reproducible, as-of-week views in SQLite."""
+
+import json
+import sqlite3
 from collections.abc import Iterable
 from dataclasses import asdict
-import json
 from pathlib import Path
-import sqlite3
 
 from .grouping import Matcher, Signature, short, signature
 from .parser import blocks, parse
@@ -69,20 +70,35 @@ def ingest(db: sqlite3.Connection, filename: str, lines: Iterable[str]) -> dict:
             sig = signature(report.trace)
             issue = matcher.match(sig)
             if issue is None:
-                issue = db.execute("INSERT INTO issues(title, reason) VALUES (?,?)",
-                                   (sig.title, sig.message)).lastrowid
+                issue = db.execute(
+                    "INSERT INTO issues(title, reason) VALUES (?,?)", (sig.title, sig.message)
+                ).lastrowid
             if sig not in matcher.exact:
                 matcher.remember(sig, issue)
-                db.execute("INSERT INTO aliases VALUES (?,?,?,?)",
-                           (json.dumps(asdict(sig)), issue, short(sig.site), week))
-            db.execute("INSERT INTO reports VALUES (?,?,?,?,?,?,?,?)",
-                       (report.id, issue, week, report.time, report.release,
-                        report.user, report.device, report.crashed))
+                db.execute(
+                    "INSERT INTO aliases VALUES (?,?,?,?)",
+                    (json.dumps(asdict(sig)), issue, short(sig.site), week),
+                )
+            db.execute(
+                "INSERT INTO reports VALUES (?,?,?,?,?,?,?,?)",
+                (
+                    report.id,
+                    issue,
+                    week,
+                    report.time,
+                    report.release,
+                    report.user,
+                    report.device,
+                    report.crashed,
+                ),
+            )
             db.execute("INSERT INTO traces VALUES (?,?)", (report.id, report.trace))
             added += 1
 
-        db.execute("UPDATE imports SET added=?, duplicates=?, invalid=? WHERE week=?",
-                   (added, duplicates, invalid, week))
+        db.execute(
+            "UPDATE imports SET added=?, duplicates=?, invalid=? WHERE week=?",
+            (added, duplicates, invalid, week),
+        )
         return dict(db.execute("SELECT * FROM imports WHERE week=?", (week,)).fetchone())
 
 
@@ -125,14 +141,18 @@ def issues(db, week):
     rows = [dict(r) for r in db.execute(STATS, {"week": week})]
     releases = {}
     for issue, version in db.execute(
-            "SELECT DISTINCT issue, release FROM reports WHERE week<=? ORDER BY issue, release",
-            (week,)):
+        "SELECT DISTINCT issue, release FROM reports WHERE week<=? ORDER BY issue, release",
+        (week,),
+    ):
         releases.setdefault(issue, []).append(version)
     sites = {}
-    for issue, site in db.execute("""
+    for issue, site in db.execute(
+        """
             SELECT issue, site FROM aliases WHERE first_week <= ?
             GROUP BY issue, site ORDER BY MIN(rowid)
-            """, (week,)):
+            """,
+        (week,),
+    ):
         sites.setdefault(issue, []).append(site)
     for row in rows:
         row["status"] = status(row["first_week"], row["last_week"], row.pop("previous"), week)
@@ -153,11 +173,15 @@ def snapshot(db, week=None):
 def details(db, issue: int, week: int, offset=0, limit=20):
     """Skip trace blobs during pagination. Fetch them only for selected rows."""
     by_week = {
-        r["week"]: dict(r) for r in db.execute("""
+        r["week"]: dict(r)
+        for r in db.execute(
+            """
             SELECT week, COUNT(*) AS reports, COUNT(DISTINCT user) AS users,
                    SUM(crashed) AS crashes
             FROM reports WHERE issue=? AND week<=? GROUP BY week
-        """, (issue, week))
+        """,
+            (issue, week),
+        )
     }
     if not by_week or week > len(imports(db)):
         raise ValueError("Unknown issue or week")
@@ -170,10 +194,13 @@ def details(db, issue: int, week: int, offset=0, limit=20):
         else:
             item["status"] = "quiet" if last else "absent"
         timeline.append(item)
-    rows = db.execute("""
+    rows = db.execute(
+        """
         SELECT * FROM reports WHERE issue=? AND week<=?
         ORDER BY time DESC, id LIMIT ? OFFSET ?
-    """, (issue, week, limit, offset))
+    """,
+        (issue, week, limit, offset),
+    )
     return {"history": timeline, "reports": [dict(r) for r in rows]}
 
 
