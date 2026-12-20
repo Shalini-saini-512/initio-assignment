@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sqlite3
 
-from .grouping import Matcher, Signature, signature
+from .grouping import Matcher, Signature, short, signature
 from .parser import blocks, parse
 
 SCHEMA = """
@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS issues (
     id INTEGER PRIMARY KEY, title TEXT NOT NULL, reason TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS aliases (
-    signature TEXT PRIMARY KEY, issue INTEGER NOT NULL REFERENCES issues
+    signature TEXT PRIMARY KEY, issue INTEGER NOT NULL REFERENCES issues,
+    site TEXT NOT NULL, first_week INTEGER NOT NULL REFERENCES imports
 );
 CREATE TABLE IF NOT EXISTS reports (
     id TEXT PRIMARY KEY, issue INTEGER NOT NULL REFERENCES issues,
@@ -72,7 +73,8 @@ def ingest(db: sqlite3.Connection, filename: str, lines: Iterable[str]) -> dict:
                                    (sig.title, sig.message)).lastrowid
             if sig not in matcher.exact:
                 matcher.remember(sig, issue)
-                db.execute("INSERT INTO aliases VALUES (?,?)", (json.dumps(asdict(sig)), issue))
+                db.execute("INSERT INTO aliases VALUES (?,?,?,?)",
+                           (json.dumps(asdict(sig)), issue, short(sig.site), week))
             db.execute("INSERT INTO reports VALUES (?,?,?,?,?,?,?,?)",
                        (report.id, issue, week, report.time, report.release,
                         report.user, report.device, report.crashed))
@@ -126,9 +128,16 @@ def issues(db, week):
             "SELECT DISTINCT issue, release FROM reports WHERE week<=? ORDER BY issue, release",
             (week,)):
         releases.setdefault(issue, []).append(version)
+    sites = {}
+    for issue, site in db.execute("""
+            SELECT issue, site FROM aliases WHERE first_week <= ?
+            GROUP BY issue, site ORDER BY MIN(rowid)
+            """, (week,)):
+        sites.setdefault(issue, []).append(site)
     for row in rows:
         row["status"] = status(row["first_week"], row["last_week"], row.pop("previous"), week)
         row["releases"] = releases[row["id"]]
+        row["sites"] = sites[row["id"]]
     return rows
 
 
@@ -152,11 +161,11 @@ def details(db, issue: int, week: int, offset=0, limit=20):
     }
     if not by_week or week > len(imports(db)):
         raise ValueError("Unknown issue or week")
-    timeline, last = [], None
+    timeline, last, first = [], None, min(by_week)
     for number in range(1, week + 1):
         item = by_week.get(number, {"week": number, "reports": 0, "users": 0, "crashes": 0})
         if item["reports"]:
-            item["status"] = status(min(by_week), number, last, number)
+            item["status"] = status(first, number, last, number)
             last = number
         else:
             item["status"] = "quiet" if last else "absent"

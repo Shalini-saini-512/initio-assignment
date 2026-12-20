@@ -60,7 +60,7 @@ async function load(week) {
 function renderList() {
   const q = $("query").value.trim().toLowerCase();
   const matches = state.issues.filter(x =>
-    [code(x.id), x.title, x.reason, ...x.releases].join(" ").toLowerCase().includes(q));
+    [code(x.id), x.title, x.reason, ...x.sites, ...x.releases].join(" ").toLowerCase().includes(q));
   $("filters").innerHTML = statuses.map(s => {
     const n = s === "all" ? matches.length : matches.filter(x => x.status === s).length;
     return `<button data-filter="${s}" aria-pressed="${s === filter}">${s === "all" ? "All issues" : s} <span>${n}</span></button>`;
@@ -88,6 +88,8 @@ function renderIssue(x, history) {
   $("issue-info").innerHTML = `
     <div class="issue-heading"><code>${code(x.id)}</code>${badge(x.status)}<span>Through week ${state.week}</span></div>
     <h1>${esc(site)}</h1><p class="sub">${esc(rest.join(" · "))}</p>
+    ${x.sites.length > 1 ? '<p class="variants">Also seen at ' +
+      x.sites.slice(1).map(s => '<code>' + esc(s) + '</code>').join(' ') + '</p>' : ""}
     <div class="panel detail-stats">
       ${meta("Total reports", fmt(x.reports))}${meta("Total users", fmt(x.users))}
       ${meta("First seen · UTC", timestamp(x.first_seen))}${meta("Last seen · UTC", timestamp(x.last_seen))}

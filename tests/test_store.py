@@ -96,6 +96,9 @@ class StoreTests(unittest.TestCase):
                     issue, = store.snapshot(db)["issues"]
                     self.assertEqual((issue["id"], issue["reports"]), (1, index))
             with closing(store.connect(path)) as db:
+                self.assertEqual(store.snapshot(db, 1)["issues"][0]["sites"], ["Invoice.send"])
+                self.assertEqual(store.snapshot(db)["issues"][0]["sites"],
+                                 ["Invoice.send", "Queue.flush"])
                 store.reset(db)
                 self.assertEqual(store.snapshot(db), {"issues": [], "files": [], "week": 0})
                 self.assertEqual(store.ingest(db, "first", io.StringIO(report("1")))["added"], 1)

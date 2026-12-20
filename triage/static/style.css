@@ -144,6 +144,8 @@ progress::-moz-progress-bar {background: #169782; border-radius: 4px}
 .issue-heading {gap: 10px; margin-bottom: 9px; font-size: 13px; color: var(--muted)}
 #detail h1 {font-size: 28px; overflow-wrap: anywhere}
 .sub {margin-top: 4px; font-size: 16px; overflow-wrap: anywhere}
+.variants {margin-top: 7px; font-size: 13px; overflow-wrap: anywhere}
+.variants code {background: var(--mint); color: var(--accent); font-size: 13px}
 .detail-stats {display: grid; grid-template-columns: .8fr .8fr 1.2fr 1.2fr 1.4fr; gap: 14px;
   margin: 22px 0; padding: 18px 22px}
 .detail-stats strong {display: block; margin-top: 5px; font-size: 14px; overflow-wrap: anywhere}
@@ -215,6 +217,7 @@ dialog .actions {justify-content: flex-end; gap: 12px}
   .stat svg {display: none}
   .search, .search input {width: 100%}
   .tabs {width: 100%}
+  #filters {flex-wrap: wrap; overflow: visible}
   .tabs button {padding: 8px 9px; font-size: 13px}
   .controls {gap: 10px}
   .issues {display: block}
@@ -228,7 +231,9 @@ dialog .actions {justify-content: flex-end; gap: 12px}
   .issues td:nth-child(3)::before {content: "Users this week"}
   .issues td:nth-child(4)::before {content: "Total users"}
   .issues td:nth-child(5)::before {content: "Total reports"}
-  .issue-link b, .issue-link > span {white-space: normal; overflow-wrap: anywhere}
+  .issues td:first-child {padding-right: 0}
+  .issue-link b {padding-right: 87px; white-space: normal; overflow-wrap: anywhere}
+  .issue-link code {white-space: nowrap}
   .welcome-box {padding: 48px 20px}
   .detail-stats {padding: 15px}
   #detail h1 {font-size: 23px}
