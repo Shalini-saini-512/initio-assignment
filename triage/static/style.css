@@ -1,0 +1,239 @@
+:root {
+  --ink: #172634;
+  --muted: #596c7e;
+  --border: #dce4e9;
+  --line: #e7edf0;
+  --accent: #007567;
+  --mint: #e1f6ef;
+  --paper: #f6f8fa;
+  font: 14px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+* {box-sizing: border-box}
+[hidden], .symbols {display: none !important}
+body, h1, h2, p {margin: 0}
+button, input, select {font: inherit; color: inherit}
+button, select {cursor: pointer}
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: none; border: 0; padding: 0; font-weight: 600; transition: background .15s;
+}
+button:disabled {opacity: .52; cursor: default}
+button:focus-visible, select:focus-visible, input:focus-visible {outline: 3px solid #60b6ff; outline-offset: 2px}
+svg {width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.85;
+  stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; vertical-align: middle}
+.wrap {width: min(1180px, 91%); margin: 0 auto}
+.row, .actions, .brand, .local, .controls, .source, .reach, .issue-heading, .pager {
+  display: flex; align-items: center; gap: 14px;
+}
+.row {justify-content: space-between}
+header {background: #fff; border-bottom: 1px solid var(--border)}
+header .wrap {height: 70px}
+.brand {font-size: 18px; font-weight: 700; letter-spacing: -.5px; gap: 11px}
+.logo, .icon-box, .big-icon {display: grid; place-items: center; border-radius: 10px}
+.logo {color: #95ffcf; background: #113d3b; width: 36px; height: 36px}
+.logo svg {width: 27px; height: 27px; stroke-width: 2}
+.actions {gap: 20px}
+.local {gap: 8px; color: var(--muted); font-size: 13px; border-right: 1px solid var(--border); padding-right: 20px}
+.local i {display: block; width: 8px; height: 8px; border-radius: 50%; background: #14947a; box-shadow: 0 0 0 3px #e5f7f1}
+.plain {font-size: 14px; color: var(--muted); min-height: 36px}
+.plain:hover:not(:disabled), .report-link {color: var(--accent)}
+.plain svg {width: 16px}
+main.wrap {padding: 35px 0 54px}
+h1 {font-size: 32px; line-height: 1.25; letter-spacing: -1.15px; font-weight: 700}
+h2 {font-size: 18px; letter-spacing: -.4px}
+p {color: var(--muted)}
+.heading p {margin-top: 5px; font-size: 15px}
+.primary, .secondary {
+  padding: 0 18px; font-size: 14px; border-radius: 9px; min-height: 43px;
+  box-shadow: 0 1px 2px #13302a09; border: 1px solid transparent;
+}
+.primary {background: var(--accent); color: white}
+.primary:hover:not(:disabled) {background: #005f56}
+.secondary {background: #fff; border-color: var(--border)}
+.secondary:hover:not(:disabled) {background: #f1f6f7}
+.panel {background: white; border: 1px solid var(--border); border-radius: 13px; box-shadow: 0 2px 4px #152d3903}
+.summary {
+  display: grid; grid-template-columns: 1.35fr 1fr 1fr .9fr; align-items: center;
+  margin: 25px 0 28px; padding: 23px 0;
+}
+.source {padding: 0 25px; min-width: 0}
+.source > div:last-child {min-width: 0}
+.icon-box {width: 45px; height: 49px; flex-shrink: 0; background: #e6f5f2; color: var(--accent)}
+.icon-box svg {width: 24px; height: 24px}
+.source p {font-size: 13px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis}
+.select-wrap {position: relative; width: fit-content}
+#weeks {appearance: none; border: none; padding: 1px 23px 1px 0; background: transparent;
+  font-size: 18px; font-weight: 700; letter-spacing: -.4px}
+#weeks:hover {color: var(--accent)}
+.select-wrap svg {position: absolute; right: 0; top: 6px; pointer-events: none; color: var(--muted)}
+.stat {border-left: 1px solid var(--border); padding-left: clamp(18px, 3vw, 50px)}
+small {display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 500}
+small svg {width: 16px; height: 16px}
+.green {color: #008269}
+.blue {color: #5670bf}
+.orange {color: #ca6226}
+.stat strong {display: block; margin-top: 3px; font-size: 26px; line-height: 1.2; letter-spacing: -.65px}
+.controls {margin-bottom: 15px}
+.tabs {display: flex; gap: 4px; align-items: center}
+.tabs button {
+  border-radius: 8px; padding: 9px 13px; font-size: 14px; color: var(--muted); text-transform: capitalize;
+  white-space: nowrap; font-weight: 500; gap: 7px;
+}
+.tabs button:first-child, #detail-tabs button {text-transform: none}
+.tabs button span {color: #566779; font-size: 12px; line-height: 21px; min-width: 21px; padding: 0 6px;
+  background: #e8edf2; border-radius: 6px; font-weight: 600}
+.tabs button:hover {background: #e9eff2}
+.tabs button[aria-pressed=true] {background: #dff2ed; color: #07675b; font-weight: 600}
+.tabs button[aria-pressed=true] span {color: #fff; background: var(--accent)}
+.search {position: relative}
+.search svg {position: absolute; left: 12px; top: 11px; color: var(--muted)}
+.search input {
+  height: 40px; border: 1px solid #d4dde4; border-radius: 9px; background: white;
+  padding: 0 12px 0 38px; width: 246px; font-size: 14px;
+}
+.search input::placeholder {color: #71808f}
+.table-scroll {overflow-x: auto}
+table {width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap}
+th {color: #536777; background: #f9fbfc; font-size: 12px; font-weight: 600; padding: 15px 14px}
+td {font-size: 14px; padding: 15px 14px; border-top: 1px solid var(--line)}
+tr > :first-child {padding-left: 23px}
+tr > :last-child {padding-right: 18px}
+tbody tr {cursor: pointer}
+tbody tr:hover {background: #f4fbf9}
+td:last-child {color: #708795; width: 34px}
+td:last-child svg {width: 16px}
+.issues td:first-child {width: 37%; max-width: min(33vw, 428px)}
+.issue-link {display: block; width: 100%; text-align: left; font-weight: 400}
+.issue-link b, .issue-link > span {display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap}
+.issue-link b {font-size: 15px; letter-spacing: -.25px}
+tbody tr:hover .issue-link b {color: var(--accent)}
+.issue-link > span {color: var(--muted); font-size: 13px; margin-top: 3px}
+code, pre, .report-link {font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace}
+code {font-size: 12px; color: #516476; background: #f0f4f7; padding: 2px 5px; border-radius: 4px; font-weight: 500}
+.divider {margin: 0 7px}
+.num {text-align: right; padding-right: 23px}
+td.date {font-size: 13px; color: var(--muted)}
+.rank {color: var(--accent)}
+.rank svg {width: 15px; height: 15px; stroke-width: 2.4}
+.reach {gap: 12px; font-weight: 600}
+progress {appearance: none; height: 6px; border: none; width: 86px; border-radius: 4px; background: #e6efee}
+progress::-webkit-progress-bar {background: #e6efee; border-radius: 4px}
+progress::-webkit-progress-value {background: #169782; border-radius: 4px}
+progress::-moz-progress-bar {background: #169782; border-radius: 4px}
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; text-transform: capitalize;
+  padding: 4px 10px; border-radius: 14px; font-weight: 600;
+}
+.badge::before {content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor}
+.new {color: #00765e; background: #ddf7ed}
+.ongoing {color: #335bac; background: #e9efff}
+.back {color: #a84a09; background: #ffeed7}
+.quiet, .absent {color: #566476; background: #edf1f5}
+.empty {text-align: center; padding: 60px 0}
+.footnote {text-align: center; margin-top: 21px; font-size: 13px}
+#welcome {margin: 7vh auto; max-width: 790px}
+.welcome-box {text-align: center; padding: 68px 28px; background: white; border: 2px dashed #bbcece; border-radius: 20px}
+.big-icon {margin: 0 auto 24px; width: 70px; height: 70px; border-radius: 20px; background: var(--mint); color: var(--accent)}
+.big-icon svg {width: 37px; height: 37px}
+.welcome-box p {font-size: 16px; max-width: 415px; margin: 12px auto 27px}
+.welcome-box small {justify-content: center; margin-top: 15px}
+#back {margin: -13px 0 12px}
+.issue-heading {gap: 10px; margin-bottom: 9px; font-size: 13px; color: var(--muted)}
+#detail h1 {font-size: 28px; overflow-wrap: anywhere}
+.sub {margin-top: 4px; font-size: 16px; overflow-wrap: anywhere}
+.detail-stats {display: grid; grid-template-columns: .8fr .8fr 1.2fr 1.2fr 1.4fr; gap: 14px;
+  margin: 22px 0; padding: 18px 22px}
+.detail-stats strong {display: block; margin-top: 5px; font-size: 14px; overflow-wrap: anywhere}
+.detail-stats div:nth-child(-n+2) strong {font-size: 21px; line-height: 1.1}
+.detail-stats code {display: inline-block; font-size: 13px}
+.history {display: flex; gap: 12px; overflow-x: auto; padding: 10px 0 3px}
+.period {min-width: 253px; padding: 15px 17px; flex: 1}
+.period.latest {background: #f1fbf8; border-color: #74bfb0}
+.period p {font-size: 13px; margin-top: 8px}
+#detail-tabs {margin: 18px 0 13px; scroll-margin-top: 15px}
+.trace {overflow: hidden; border-radius: 12px; background: #142634; color: #dfeef6}
+.trace-meta {display: flex; align-items: center; flex-wrap: wrap; gap: 8px 19px;
+  padding: 14px 20px; border-bottom: 1px solid #314250; background: #1d3241; color: #d8e6ef; font-size: 13px;
+  overflow-wrap: anywhere}
+.trace-meta b {color: #ffbcac; margin-left: auto}
+.trace-meta code {background: #324958; color: #fff}
+pre {margin: 0; padding: 19px 21px 25px; font-size: 13px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4}
+pre::first-line {color: #8ef1ce; font-weight: 600}
+.pager {justify-content: flex-end; color: var(--muted); margin-top: 15px}
+.pager button {min-height: 35px; font-size: 13px}
+.report-table td {font-size: 13px}
+dialog {width: min(450px, 92vw); padding: 27px; border: 0; border-radius: 17px; color: var(--ink);
+  box-shadow: 0 18px 80px #11233238}
+dialog::backdrop {background: #12253360}
+dialog h2 {font-size: 21px}
+dialog p {margin: 16px 0 24px}
+dialog .actions {justify-content: flex-end; gap: 12px}
+.selected {display: flex; align-items: center; gap: 10px; padding: 15px; margin: 19px 0 12px;
+  background: var(--paper); border: 1px solid var(--border); border-radius: 9px; overflow-wrap: anywhere}
+.selected svg {color: var(--accent)}
+.selected small {margin-left: auto; white-space: nowrap}
+.danger, .danger:hover:not(:disabled) {background: #be3d37}
+#report-box {width: min(1060px, 95vw); max-height: 90vh; padding: 0}
+#report-box form {padding: 14px 22px; position: sticky; top: 0; background: white}
+#report-box .trace {border-radius: 0}
+#notice {padding: 12px 16px; border-radius: 8px; color: #9d3627; background: #ffece9; margin: 0 0 20px}
+@media(max-width: 1000px) {
+  .wrap {width: 94%}
+  .tabs {overflow-x: auto}
+  .tabs button {padding: 8px 10px}
+  .search input {width: 210px}
+  .controls {flex-wrap: wrap}
+  .detail-stats {grid-template-columns: repeat(2, 1fr)}
+  .detail-stats div:last-child {grid-column: span 2}
+  .source {padding: 0 15px}
+  .icon-box {display: none}
+  .issues td:first-child {max-width: 325px}
+}
+@media(max-width: 720px) {
+  .wrap {width: 92%}
+  .brand {font-size: 15px; gap: 8px}
+  .logo {width: 30px; height: 30px}
+  .logo svg {width: 21px}
+  header .wrap {height: 60px}
+  .local {display: none}
+  .plain {font-size: 13px}
+  h1 {font-size: 26px}
+  main.wrap {padding-top: 23px}
+  .heading {flex-wrap: wrap}
+  .heading p {font-size: 14px}
+  .heading .primary {width: 100%}
+  .summary {grid-template-columns: 1.3fr 1fr .8fr; margin: 19px 0; padding: 14px 0}
+  .source {grid-column: span 3; border-bottom: 1px solid var(--line); padding: 0 14px 12px; margin-bottom: 12px}
+  .source > div:last-child {display: flex; align-items: center; gap: 15px}
+  .stat {padding: 0 8px; text-align: center}
+  .stat:nth-child(2) {border-left: none}
+  .stat strong {font-size: 21px}
+  .stat small {font-size: 12px; justify-content: center}
+  .stat svg {display: none}
+  .search, .search input {width: 100%}
+  .tabs {width: 100%}
+  .tabs button {padding: 8px 9px; font-size: 13px}
+  .controls {gap: 10px}
+  .issues {display: block}
+  .issues tbody {display: block}
+  .issues thead, .issues td:last-child, .issues .date, .issues progress {display: none}
+  .issues tr {display: grid; grid-template-columns: repeat(3, 1fr); padding: 15px; border-bottom: 1px solid var(--line); gap: 13px 4px; position: relative}
+  .issues td {padding: 0; border: none; text-align: left}
+  .issues td:first-child {max-width: none; grid-column: span 3; width: 100%; padding-right: 88px}
+  .issues td:nth-child(2) {position: absolute; right: 12px; top: 15px}
+  .issues td:nth-child(3)::before, .issues .num::before {display: block; font-size: 11px; color: var(--muted)}
+  .issues td:nth-child(3)::before {content: "Users this week"}
+  .issues td:nth-child(4)::before {content: "Total users"}
+  .issues td:nth-child(5)::before {content: "Total reports"}
+  .issue-link b, .issue-link > span {white-space: normal; overflow-wrap: anywhere}
+  .welcome-box {padding: 48px 20px}
+  .detail-stats {padding: 15px}
+  #detail h1 {font-size: 23px}
+  .history {flex-direction: column}
+  .trace-meta {gap: 7px 13px}
+  pre {font-size: 12px; padding: 14px}
+  dialog {padding: 21px}
+}

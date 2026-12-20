@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crash report categoriser</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H6q-2 0-2 2v16q0 2 2 2h12q2 0 2-2V8Zm0 0v6h6M8 12h8M8 16h5"/></symbol>
+    <symbol id="done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16q-1 0-1-2V5q0-2 2-2h9q2 0 2 1"/></symbol>
+    <symbol id="warn" viewBox="0 0 24 24"><path d="m10 4-8 14q-1 3 2 3h16q3 0 2-3L14 4q-2-3-4 0zm2 5v4m0 4v.1"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="sort" viewBox="0 0 24 24"><path d="M12 3v17m-6-6 6 6 6-6"/></symbol>
+    <symbol id="stack" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap row">
+      <div class="brand"><span class="logo"><svg><use href="#pulse"/></svg></span>Crash report categoriser</div>
+      <div class="actions">
+        <span class="local"><i></i>Saved locally</span>
+        <button class="plain" id="clear" disabled><svg><use href="#reset"/></svg>Reset</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="notice" role="alert" hidden></div>
+    <section id="welcome" hidden>
+      <div class="welcome-box">
+        <div class="big-icon"><svg><use href="#stack"/></svg></div>
+        <h1>Import your first week</h1>
+        <p>Group crash reports into issues and see how many people each one affects.</p>
+        <button class="primary" id="start"><svg><use href="#upload"/></svg>Choose weekly file</button>
+        <small>Or drop a .txt file here</small>
+      </div>
+      <p class="footnote">Add one file at a time, oldest first. Reports stay on this computer.</p>
+    </section>
+    <section id="overview" hidden>
+      <div class="row heading">
+        <div><h1>Issue overview</h1><p>Ranked by distinct users affected this week.</p></div>
+        <button class="primary" id="add"><svg><use href="#upload"/></svg><span>Import week</span></button>
+      </div>
+      <div class="summary panel">
+        <div class="source">
+          <div class="icon-box"><svg><use href="#file"/></svg></div>
+          <div>
+            <div class="select-wrap">
+              <select id="weeks" aria-label="View imported week"></select>
+              <svg><use href="#down"/></svg>
+            </div>
+            <p id="filename"></p>
+          </div>
+        </div>
+        <div class="stat"><small><svg class="green"><use href="#done"/></svg>Reports added</small><strong id="added"></strong></div>
+        <div class="stat"><small><svg class="blue"><use href="#copy"/></svg>Duplicates</small><strong id="duplicates"></strong></div>
+        <div class="stat"><small><svg class="orange"><use href="#warn"/></svg>Invalid</small><strong id="invalid"></strong></div>
+      </div>
+      <div class="row controls">
+        <div id="filters" class="tabs" aria-label="Issue status"></div>
+        <label class="search"><svg><use href="#search"/></svg>
+          <input id="query" type="search" placeholder="Search issues or ID" aria-label="Search issues or ID">
+        </label>
+      </div>
+      <div class="panel table-scroll">
+        <table class="issues">
+          <thead><tr><th>Issue</th><th>Status</th><th class="rank">Users this week <svg><use href="#sort"/></svg></th>
+          <th class="num">Total users</th><th class="num">Total reports</th><th>Last seen (UTC)</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="empty" id="no-results" hidden>No matching issues this week.</p>
+      </div>
+      <p class="footnote" id="coverage"></p>
+    </section>
+    <section id="detail" hidden>
+      <button class="plain" id="back"><svg><use href="#prev"/></svg>All issues</button>
+      <div id="issue-info"></div>
+      <div class="tabs" id="detail-tabs">
+        <button id="sample">Example stack trace</button><button id="reports">All reports</button>
+      </div>
+      <div id="inspect"></div>
+    </section>
+  </main>
+  <input type="file" accept=".txt,text/plain" id="input" hidden>
+  <dialog id="import-box" aria-labelledby="import-title">
+    <form method="dialog">
+      <h2 id="import-title">Import weekly file</h2>
+      <div class="selected"><svg><use href="#file"/></svg><b id="chosen"></b><small id="size"></small></div>
+      <p id="hint"></p>
+      <div class="actions"><button class="secondary" id="cancel">Cancel</button>
+        <button type="button" class="primary" id="confirm">Import</button></div>
+    </form>
+  </dialog>
+  <dialog id="reset-box" aria-labelledby="reset-title">
+    <form method="dialog">
+      <h2 id="reset-title">Clear all imported weeks?</h2>
+      <p>This removes all reports, issue IDs and history from this database. Your original files stay on your computer.</p>
+      <div class="actions"><button class="secondary">Cancel</button>
+        <button type="button" class="primary danger" id="confirm-reset">Reset all data</button></div>
+    </form>
+  </dialog>
+  <dialog id="report-box" aria-labelledby="report-title">
+    <form method="dialog" class="row"><h2 id="report-title">Report</h2>
+      <button class="plain" aria-label="Close"><svg><use href="#close"/></svg></button></form>
+    <div id="report-info"></div>
+  </dialog>
+</body>
+</html>
