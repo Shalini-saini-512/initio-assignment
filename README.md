@@ -3,8 +3,6 @@
 
 A local dashboard for grouping mobile crash reports, tracking issues across weekly files and ranking them by the number of people affected this week.
 
-[Screen recording · 2 minutes · MP4](demo.mp4) · [Read the design and evaluation](DESIGN.md) · [Assignment](https://github.com/Inito-Team/hiring-assignments/blob/main/crash-report-categoriser/README.md)
-
 ## Run locally
 
 Tested on Debian GNU/Linux 13 (x86-64), CPython 3.12.16, SQLite 3.55 and Chromium 143. The app uses the Python standard library, SQLite and plain browser JavaScript. There is no build step, package install, account or API key. The optional sample download is the only operation that needs internet access.
@@ -67,10 +65,3 @@ python3 -m triage --db review.sqlite3 serve
 - Input is UTF-8 with the assignment's JVM-style trace format. A report requires a nonempty single-token header ID, a time with UTC offset or Z, release, device, yes/no crash flag and at least one recognisable `at method(source)` frame. Malformed blocks count as invalid. A truncated trace with a complete frame can still be accepted.
 - The first valid occurrence of a case-sensitive ID wins. Users are distinct by nonempty ID. Unknown users add reports only. A caught error and a crash can share an issue. Ranking tie-breaks and matching trade-offs are in the design note.
 - The service listens on loopback. The SQLite file contains original traces and device information in plain text. Keep the database and raw inputs private. The recording uses only public sample data.
-
-## AI assistance
-
-OpenAI Codex generated the implementation, tests and documentation, inspected the sample, iterated on the grouping rules, and ran the checks. The demo records real browser interactions automated with Playwright. It is silent, with short captions below the screen capture. The second import starts at 00:26, the returning issue appears in week 3 and its details open at 01:00. The running categoriser uses deterministic local rules and never calls an AI service.
-=======
-# initio-assignment
->>>>>>> 0dd0a52ed3e51f735f23052e655b87e4b0fcfdcc
