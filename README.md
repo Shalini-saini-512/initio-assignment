@@ -2,7 +2,7 @@
 
 A local dashboard for grouping mobile crash reports, tracking issues across weekly files and ranking them by the number of people affected this week.
 
-[Watch the two-minute silent demo](https://crash-report-categoriser-demo.meshedaloes1.chatgpt.site) · [Download the MP4](demo.mp4) · [Read the design and evaluation](DESIGN.md) · [Assignment](https://github.com/Inito-Team/hiring-assignments/blob/main/crash-report-categoriser/README.md)
+[Screen recording · 2 minutes · MP4](demo.mp4) · [Read the design and evaluation](DESIGN.md) · [Assignment](https://github.com/Inito-Team/hiring-assignments/blob/main/crash-report-categoriser/README.md)
 
 ## Run locally
 
@@ -69,4 +69,4 @@ python3 -m triage --db review.sqlite3 serve
 
 ## AI assistance
 
-OpenAI Codex generated the implementation, tests and documentation, inspected the sample, iterated on the grouping rules, and ran the checks. The demo records real browser interactions automated with Playwright. It is silent, with short captions below the screen capture. The public player has chapter links for each weekly import and the issue details. The running categoriser uses deterministic local rules and never calls an AI service.
+OpenAI Codex generated the implementation, tests and documentation, inspected the sample, iterated on the grouping rules, and ran the checks. The demo records real browser interactions automated with Playwright. It is silent, with short captions below the screen capture. The second import starts at 00:26, the returning issue appears in week 3 and its details open at 01:00. The running categoriser uses deterministic local rules and never calls an AI service.
